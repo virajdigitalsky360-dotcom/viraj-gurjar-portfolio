@@ -202,32 +202,52 @@
 
   const dialog = $('#project-dialog');
   const projectForm = $('#project-form');
-  function youtubeCover(value) {
+  function youtubeVideoId(value) {
     try {
-      const url = new URL(value);
-      const host = url.hostname.toLowerCase();
+      const url = new URL(value.trim());
+      const host = url.hostname.toLowerCase().replace(/^www\\./, '');
       let id = '';
       if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || '';
-      else if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host)) {
-        id = url.searchParams.get('v') || url.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{11})/)?.[1] || '';
+      else if (['youtube.com', 'm.youtube.com', 'youtube-nocookie.com'].includes(host)) {
+        id = url.searchParams.get('v') || url.pathname.match(/^\\/(?:embed|shorts|live)\\/([\\w-]{11})/)?.[1] || '';
       }
-      return /^[\w-]{11}$/.test(id) ? 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg' : '';
+      return /^[\\w-]{11}$/.test(id) ? id : '';
     } catch { return ''; }
+  }
+  function youtubeCover(value) {
+    const id = youtubeVideoId(value);
+    return id ? 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg' : '';
   }
   function updateThumbnailPreview() {
     const url = projectForm.elements.thumbnail_url.value.trim();
     const preview = $('#thumbnail-preview');
     if (!url) { preview.hidden = true; preview.removeAttribute('src'); preview.style.display = 'none'; return; }
+    preview.onerror = () => {
+      if (preview.dataset.fallbackTried !== 'yes') {
+        preview.dataset.fallbackTried = 'yes';
+        const id = youtubeVideoId(projectForm.elements.video_url.value);
+        if (id && url.includes('/vi/' + id + '/')) {
+          preview.src = 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg';
+          return;
+        }
+      }
+      preview.hidden = true;
+      preview.style.display = 'none';
+    };
+    preview.onload = () => { preview.hidden = false; preview.style.display = 'block'; };
+    preview.dataset.fallbackTried = 'no';
     preview.src = url;
     preview.hidden = false;
     preview.style.display = 'block';
-    preview.onerror = () => { preview.hidden = true; preview.style.display = 'none'; };
   }
-  projectForm.elements.video_url.addEventListener('input', () => {
-    const cover = youtubeCover(projectForm.elements.video_url.value.trim());
+  function syncYoutubeThumbnail() {
+    const cover = youtubeCover(projectForm.elements.video_url.value);
     if (cover) projectForm.elements.thumbnail_url.value = cover;
     updateThumbnailPreview();
-  });
+  }
+  projectForm.elements.video_url.addEventListener('input', syncYoutubeThumbnail);
+  projectForm.elements.video_url.addEventListener('change', syncYoutubeThumbnail);
+  projectForm.elements.video_url.addEventListener('paste', () => setTimeout(syncYoutubeThumbnail, 0));
   projectForm.elements.thumbnail_url.addEventListener('input', updateThumbnailPreview);
 
   $('#add-project').addEventListener('click', openNew);
