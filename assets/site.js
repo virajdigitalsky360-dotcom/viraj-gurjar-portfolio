@@ -11,7 +11,7 @@
   const defaults = {
     about: 'I’m Viraj Gurjar, a video editor who believes the best edits don’t call attention to themselves — they make you forget you’re watching an edit at all. I work across social, YouTube and brand storytelling, bringing a thoughtful eye to every frame.',
     skills: ['Story-driven editing', 'Short-form & social', 'Color grading', 'Sound design'],
-    tools: ['PREMIERE PRO', 'AFTER EFFECTS', 'DAVINCI RESOLVE'], email: '', instagram: '', youtube: '', linkedin: '', location: 'Ahmedabad, India'
+    tools: ['PREMIERE PRO', 'AFTER EFFECTS', 'DAVINCI RESOLVE'], email: '', instagram: '', youtube: '', linkedin: '', location: 'Ahmedabad, India', education: [], experience: [], languages: []
   };
   $('#year').textContent = new Date().getFullYear();
   const menu = $('.menu-toggle');
@@ -76,6 +76,12 @@
     if (Array.isArray(data.tools) && data.tools.length) {
       $('#tools-list').innerHTML = data.tools.map((tool, index) => `${index ? '<i aria-hidden="true">✳</i>' : ''}<span>${escapeHtml(tool)}</span>`).join('');
     }
+    const education = Array.isArray(data.education) ? data.education : [];
+    $('#education-list').innerHTML = education.length ? education.map(item => `<article class="journey-item"><span>${escapeHtml(item.year || '')}</span><div><h3>${escapeHtml(item.qualification || '')}</h3><p>${escapeHtml(item.institution || '')}</p></div></article>`).join('') : '<p class="journey-empty">Education details coming soon.</p>';
+    const experience = Array.isArray(data.experience) ? data.experience : [];
+    $('#experience-list').innerHTML = experience.length ? experience.map(item => `<article class="journey-item"><span>${escapeHtml(item.period || '')}</span><div><h3>${escapeHtml(item.role || '')}</h3><p>${escapeHtml(item.company || '')}</p></div></article>`).join('') : '<p class="journey-empty">Experience details coming soon.</p>';
+    const languages = Array.isArray(data.languages) ? data.languages : [];
+    $('#language-list').innerHTML = languages.length ? languages.map(language => `<span>${escapeHtml(language)}</span>`).join('') : '<span>Languages to be added</span>';
     if (data.location) $('.hero-topline .eyebrow:last-child').textContent = `${String(data.location).toUpperCase()} · AVAILABLE WORLDWIDE`;
   }
 
