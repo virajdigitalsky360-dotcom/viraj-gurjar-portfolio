@@ -17,3 +17,6 @@
 @media(max-width:620px){.hero-art{position:relative;right:auto;top:auto;transform:none;opacity:1;width:100%;height:220px;margin:24px 0 70px}.hero-art .hero-photo-frame{left:calc(50% - 78px);top:20px}.hero-art .art-orbit,.hero-art .art-cross,.hero-art .art-note,.hero-art .art-index{display:none}}
 .project-thumb .ig-thumb{position:absolute;left:0;top:calc(-54px - 35%);width:100%;height:300%;border:0;background:#fff;pointer-events:none}
 .detail-media:has(.ig-full){aspect-ratio:auto;height:720px;max-width:440px;margin-inline:auto}
+.hero h1{font-size:clamp(60px,9.5vw,128px)}
+.contact-wrap h2{font-size:clamp(52px,8.5vw,112px)}
+@media(max-width:620px){.hero h1{font-size:clamp(52px,14.5vw,84px)}.contact-wrap h2{font-size:clamp(40px,12vw,64px)}}
