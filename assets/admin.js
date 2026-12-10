@@ -42,7 +42,7 @@
       const { data: userData, error: userError } = await db.auth.getUser();
       if (userError) throw userError;
       if (checkId !== authCheckId) return;
-      if (userData.user?.app_metadata?.role !== 'admin') {
+      if (userData.user?.app_metadata?.role !== 'admin' || userData.user?.email?.toLowerCase() !== 'viraj.digitalsky360@gmail.com') {
         await db.auth.signOut();
         showLogin('This account is not authorized for the portfolio admin panel.');
         return;
@@ -202,6 +202,34 @@
 
   const dialog = $('#project-dialog');
   const projectForm = $('#project-form');
+  function youtubeCover(value) {
+    try {
+      const url = new URL(value);
+      const host = url.hostname.toLowerCase();
+      let id = '';
+      if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || '';
+      else if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host)) {
+        id = url.searchParams.get('v') || url.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{11})/)?.[1] || '';
+      }
+      return /^[\w-]{11}$/.test(id) ? 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg' : '';
+    } catch { return ''; }
+  }
+  function updateThumbnailPreview() {
+    const url = projectForm.elements.thumbnail_url.value.trim();
+    const preview = $('#thumbnail-preview');
+    if (!url) { preview.hidden = true; preview.removeAttribute('src'); preview.style.display = 'none'; return; }
+    preview.src = url;
+    preview.hidden = false;
+    preview.style.display = 'block';
+    preview.onerror = () => { preview.hidden = true; preview.style.display = 'none'; };
+  }
+  projectForm.elements.video_url.addEventListener('input', () => {
+    const cover = youtubeCover(projectForm.elements.video_url.value.trim());
+    if (cover) projectForm.elements.thumbnail_url.value = cover;
+    updateThumbnailPreview();
+  });
+  projectForm.elements.thumbnail_url.addEventListener('input', updateThumbnailPreview);
+
   $('#add-project').addEventListener('click', openNew);
   $('.close-dialog').addEventListener('click', () => dialog.close());
   $('#cancel-project').addEventListener('click', () => dialog.close());
@@ -210,6 +238,7 @@
     projectForm.reset();
     projectForm.elements.id.value = '';
     projectForm.elements.sort_order.value = '0';
+    updateThumbnailPreview();
     $('#dialog-title').textContent = 'Add a project';
     formError('#project-error');
     dialog.showModal();
@@ -223,6 +252,7 @@
       if (projectForm.elements[key]) projectForm.elements[key].value = project[key] ?? (key === 'sort_order' ? 0 : '');
     }
     projectForm.elements.published.checked = Boolean(project.published);
+    updateThumbnailPreview();
     $('#dialog-title').textContent = 'Edit project';
     formError('#project-error');
     dialog.showModal();
