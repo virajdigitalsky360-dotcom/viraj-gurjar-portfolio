@@ -54,7 +54,7 @@
   }
   function renderProjects(rows) {
     const published = rows.filter((project) => project.published);
-    const featured = published.filter((project) => ['featured', 'client', 'youtube'].includes(project.category));
+    const featured = published.filter((project) => ['featured', 'client', 'youtube'].includes(project.category) || (project.category === 'reel' && httpsUrl(project.thumbnail_url)));
     $('#featured-projects').innerHTML = featured.map(projectCard).join('');
     $('#project-empty').hidden = featured.length > 0;
     const reels = published.filter((project) => project.category === 'reel');
