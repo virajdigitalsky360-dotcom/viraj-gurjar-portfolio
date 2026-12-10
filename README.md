@@ -1,40 +1,35 @@
 # Viraj Gurjar — Video Editor Portfolio
 
-A responsive, cinematic static portfolio with a public project gallery, project detail pages, and an authenticated Supabase-backed admin dashboard. Built with HTML, CSS, and vanilla JavaScript; GitHub Pages deploys the site automatically using the existing Actions workflow.
+A responsive cinematic portfolio with Supabase-backed public project data, shareable project detail pages, and an authenticated admin CMS. Built with HTML, CSS, and vanilla JavaScript; GitHub Pages deploys the existing site through GitHub Actions.
 
-## What’s included
+## Project files
 
-- `index.html` — public portfolio: hero, work, reels/YouTube/client sections, about, skills, tools, contact and social links.
-- `project.html` — shareable project detail page (`project.html?id=<project-uuid>`).
-- `admin.html` — password-authenticated CMS for projects, media, profile, skills, tools, contact details and social links. Dashboard numbers are counts from the database, not simulated analytics.
-- `assets/config.js` — public Supabase URL and anon/publishable key configuration. This file must never contain a service-role key.
-- `supabase/schema.sql` — PostgreSQL tables, RLS policies, and Storage bucket policies.
-- `.github/workflows/pages.yml` — automated GitHub Pages deployment on pushes to `main`.
+- `index.html` — public portfolio: selected projects, reels, YouTube/client projects, about, skills, tools, contact and social links.
+- `project.html` — project detail (`project.html?id=<project-uuid>`).
+- `admin.html` — Supabase-authenticated CMS for projects, media, profile, skills, tools, contact details and social links.
+- `assets/config.js` — Supabase URL and public publishable/anon key only. Never put a service-role or secret key in frontend code.
+- `supabase/schema.sql` — database tables, RLS policies and Storage bucket policies.
+- `.github/workflows/pages.yml` — automated GitHub Pages deployment on `main`.
+- `AUDIT.md` — reviewed files, remediations, security assumptions, and runtime verification checklist.
 
-## Supabase setup
+## Supabase setup / operation
 
-1. Create a Supabase project and open **SQL Editor**. Run `supabase/schema.sql`.
-2. In **Authentication → Users**, create your admin account with a strong password. Disable public signups in **Authentication → Settings** if you don't need them.
-3. Set the account's server-managed `app_metadata.role` to `admin`. In Supabase SQL Editor, replace the email and run the commented `UPDATE auth.users` statement at the end of `supabase/schema.sql`. This is a privileged operation; do not expose the database service credential or SQL editor to the public. Sign in again after changing the role so the refreshed token has the claim.
-4. Copy your Supabase **Project URL** and **publishable/anon key** into `assets/config.js`. The anon key is meant to be public; RLS is the security boundary. Do not use a `service_role` or secret key in browser code or commit it to Git.
-5. Open `/admin.html`, sign in, and add projects. Use the `published` toggle to control public visibility. The site reads only published projects; authenticated admins can manage drafts too.
+This repository is configured with the existing Supabase URL and publishable key in `assets/config.js`. In Supabase, confirm `supabase/schema.sql` has been applied and that the `projects`, `portfolio_settings`, and `portfolio-media` resources are present. Create the admin user in **Authentication → Users**, disable public signup if it is not needed, then set the user's server-managed `app_metadata.role` to `admin` using a trusted Supabase admin/SQL session. A commented SQL example is at the end of `supabase/schema.sql`. Sign out and back in after updating the role so the JWT includes the claim.
 
-### Storage and media notes
-
-The SQL creates a public `portfolio-media` bucket so published portfolio images/videos can be embedded on the public site. Uploads are restricted to admin users by Storage RLS. Public bucket files are accessible to anyone with their URL: upload only content you have permission to publish, not private client footage. Upload limit is 100 MB; large video files are best hosted on a video platform or optimized CDN and linked from the CMS. The app accepts direct MP4/WebM links, YouTube links, and Instagram links. For Instagram, the detail page links out rather than embedding a third-party widget.
+The CMS validates the account role before displaying the dashboard; table and Storage RLS policies independently enforce permissions. Public project reads filter to published records. The public media bucket means anyone with an asset URL can view it: only upload media you are allowed to publish. The CMS accepts supported image, MP4 and WebM files up to 100 MB; larger video is better linked from a video host/CDN.
 
 ## GitHub Pages deployment
 
-The workflow at `.github/workflows/pages.yml` publishes the repository root on every push to `main`. In GitHub, open **Settings → Pages**, choose **GitHub Actions** as the build and deployment source, then check **Actions** for the deploy status. The URL will be shown in Pages settings (typically `https://virajdigitalsky360-dotcom.github.io/viraj-gurjar-portfolio/`). Changes to `assets/config.js` are committed to the repository, so it contains only the public anon key. For a stricter configuration workflow, populate the file from a repository variable during deployment rather than committing it.
+The existing workflow publishes the repository root on pushes to `main`. In **Settings → Pages**, choose **GitHub Actions** as the deployment source, and check the Actions run for status. The resulting URL is shown under Pages settings (usually `https://virajdigitalsky360-dotcom.github.io/viraj-gurjar-portfolio/`).
 
-## Local preview
+## Local preview and QA
 
-Because the Supabase client and Google Fonts load from CDNs, use a local HTTP server rather than opening the HTML directly. For example: `python3 -m http.server 8000`, then visit `http://localhost:8000`. Configure Supabase first to use CMS and dynamic projects.
+Run `python3 -m http.server 8000` from the repository root and visit `http://localhost:8000`. Configure Supabase to test dynamic data and the CMS. The repository code audit and changes are documented in `AUDIT.md`; actual browser/device rendering and live Supabase authorization must be verified against the deployed project. Test admin and non-admin access, project CRUD/publishing, supported uploads, contact/social settings, public published-only visibility, project details, and mobile/desktop layouts.
 
-## Security and operations
+## Security
 
-- RLS is enabled on both public tables. Visitors can read published projects and public profile content; writes require a JWT with server-managed `app_metadata.role = admin`.
-- The CMS uses Supabase Auth password sign-in. Do not enable public signups unless required. Enforce MFA for admin users in Supabase for stronger account security.
-- The project detail view queries by UUID and published status; unpublished project records are not visible through the public anon key.
-- Contact is a validated `mailto:` handoff; there is no pretend form submission or analytics. Replace your own social/contact details and publish your actual work before sharing the site.
-- Static hosting cannot keep secret credentials. Database and Storage access must remain protected by RLS and the Supabase Auth role checks.
+- Never expose service-role/secret credentials in `assets/config.js`, browser scripts, or the Git repository.
+- Use server-managed `app_metadata.role = admin`, not user-editable user metadata; restrict trusted access to changing this claim.
+- Keep RLS enabled and public signup disabled unless you explicitly need signup. Enable MFA for the admin account when available.
+- The CMS is not a private file vault; public bucket objects are accessible to anyone with their URL.
+- Contact handoff uses a validated `mailto:` link; the website does not pretend to submit a contact form or report fake analytics.
