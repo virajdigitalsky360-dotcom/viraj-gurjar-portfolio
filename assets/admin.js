@@ -142,6 +142,10 @@
     form.elements.about.value = settings.about || '';
     form.elements.skills.value = Array.isArray(settings.skills) ? settings.skills.join('\n') : '';
     form.elements.tools.value = Array.isArray(settings.tools) ? settings.tools.join('\n') : '';
+    const lines = (items, fields) => (Array.isArray(items) ? items : []).map(item => fields.map(field => item[field] || '').join(' | ')).join('\n');
+    form.elements.education.value = lines(settings.education, ['year', 'qualification', 'institution']);
+    form.elements.experience.value = lines(settings.experience, ['period', 'role', 'company']);
+    form.elements.languages.value = Array.isArray(settings.languages) ? settings.languages.join('\n') : '';
     for (const key of ['email', 'instagram', 'youtube', 'linkedin', 'location']) form.elements[key].value = settings[key] || '';
   }
 
@@ -166,6 +170,9 @@
         about: form.elements.about.value.trim(),
         skills: splitLines(form.elements.skills.value),
         tools: splitLines(form.elements.tools.value),
+        education: form.elements.education.value.split('\n').map(line => line.split('|').map(part => part.trim())).filter(parts => parts.some(Boolean)).map(([year, qualification, institution]) => ({ year: year || '', qualification: qualification || '', institution: institution || '' })),
+        experience: form.elements.experience.value.split('\n').map(line => line.split('|').map(part => part.trim())).filter(parts => parts.some(Boolean)).map(([period, role, company]) => ({ period: period || '', role: role || '', company: company || '' })),
+        languages: splitLines(form.elements.languages.value),
         email: form.elements.email.value.trim(),
         instagram: form.elements.instagram.value.trim(),
         youtube: form.elements.youtube.value.trim(),
