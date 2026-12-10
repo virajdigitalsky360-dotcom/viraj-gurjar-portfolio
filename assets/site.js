@@ -116,7 +116,7 @@
   }
   Promise.all([
     db.from('portfolio_settings').select('content').eq('id', 'main').maybeSingle(),
-    db.from('projects').select('id,title,description,category,thumbnail_url,published,sort_order,created_at').eq('published', true).order('sort_order').order('created_at', { ascending: false })
+    db.from('projects').select('id,title,description,category,video_url,thumbnail_url,published,sort_order,created_at').eq('published', true).order('sort_order').order('created_at', { ascending: false })
   ]).then(([settingsResult, projectResult]) => {
     if (settingsResult.error) console.error('Public portfolio settings could not be loaded:', settingsResult.error);
     else if (settingsResult.data) renderSettings(settingsResult.data.content);
