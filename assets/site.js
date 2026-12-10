@@ -13,6 +13,14 @@
     skills: ['Story-driven editing', 'Short-form & social', 'Color grading', 'Sound design'],
     tools: ['PREMIERE PRO', 'AFTER EFFECTS', 'DAVINCI RESOLVE'], email: '', instagram: '', youtube: '', linkedin: '', location: 'Ahmedabad, India', education: [], experience: [], languages: []
   };
+  let hasUploadedPhoto = false;
+  const showPhoto = (src) => {
+    $('#profile-photo').src = src;
+    const about = $('#about-photo');
+    if (!about) return;
+    about.onload = () => { about.hidden = false; about.previousElementSibling.hidden = true; };
+    about.src = src;
+  };
   $('#year').textContent = new Date().getFullYear();
   const menu = $('.menu-toggle');
   menu.addEventListener('click', () => {
@@ -69,7 +77,7 @@
     $('#about-text').textContent = data.about || defaults.about;
     const portrait = $('#profile-photo');
     const profileImageUrl = httpsUrl(data.profile_image_url);
-    if (portrait && profileImageUrl) portrait.src = profileImageUrl;
+    if (portrait && profileImageUrl) { hasUploadedPhoto = true; showPhoto(profileImageUrl); }
     const email = String(data.email || '').trim();
     const emailLink = $('#contact-email');
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -103,7 +111,7 @@
 
   const profilePhoto = $('#profile-photo');
   if (profilePhoto) {
-    fetch('assets/viraj-profile.jpg.b64').then(response => { if (!response.ok) throw new Error('Profile image could not be loaded'); return response.text(); }).then(encoded => { const clean = encoded.trim(); if (/^[A-Za-z0-9+/=]+$/.test(clean)) profilePhoto.src = 'data:image/jpeg;base64,' + clean; }).catch(error => console.error('Profile image load failed:', error));
+    fetch('assets/viraj-profile.jpg.b64').then(response => { if (!response.ok) throw new Error('Profile image could not be loaded'); return response.text(); }).then(encoded => { const clean = encoded.trim(); if (/^[A-Za-z0-9+/=]+$/.test(clean)) if (!hasUploadedPhoto) showPhoto('data:image/jpeg;base64,' + clean); }).catch(error => console.error('Profile image load failed:', error));
   }
 
   renderSettings(null);

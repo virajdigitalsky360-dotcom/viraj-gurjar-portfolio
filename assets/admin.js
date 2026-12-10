@@ -84,7 +84,7 @@
     if (event === 'SIGNED_OUT') {
       ++authCheckId;
       showLogin();
-    } else if (['SIGNED_IN', 'TOKEN_REFRESHED', 'USER_UPDATED'].includes(event)) {
+    } else if (['SIGNED_IN', 'TOKEN_REFRESHED', 'USER_UPDATED'].includes(event) && dashboard.hidden) {
       window.setTimeout(() => checkSession(), 0);
     }
   });
@@ -137,11 +137,17 @@
     body.querySelectorAll('[data-delete]').forEach((button) => button.addEventListener('click', () => deleteProject(decodeURIComponent(button.dataset.delete))));
   }
 
+  function showPhotoPreview(url) {
+    const preview = $('#profile-photo-preview');
+    preview.hidden = !url;
+    if (url) preview.src = url;
+  }
+
   function fillSettings(settings) {
     const form = $('#settings-form');
     form.elements.about.value = settings.about || '';
     form.elements.profile_image_url.value = settings.profile_image_url || '';
-    $('#profile-photo-preview').src = settings.profile_image_url || 'assets/viraj-profile-small.jpg';
+    showPhotoPreview(settings.profile_image_url);
     form.elements.skills.value = Array.isArray(settings.skills) ? settings.skills.join('\n') : '';
     form.elements.tools.value = Array.isArray(settings.tools) ? settings.tools.join('\n') : '';
     const lines = (items, fields) => (Array.isArray(items) ? items : []).map(item => fields.map(field => item[field] || '').join(' | ')).join('\n');
@@ -189,7 +195,7 @@
       if (error) throw error;
       form.elements.profile_image_url.value = profileImageUrl;
       form.elements.profile_photo.value = '';
-      $('#profile-photo-preview').src = profileImageUrl || 'assets/viraj-profile-small.jpg';
+      showPhotoPreview(profileImageUrl);
       $('#settings-success').textContent = 'Site content saved and published.';
       notify('Site content updated.');
     } catch (error) {
