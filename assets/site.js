@@ -28,10 +28,23 @@
     window.setTimeout(() => node.classList.remove('show'), 3200);
   };
 
+  function youtubeThumbnail(value) {
+    try {
+      const url = new URL(value);
+      const host = url.hostname.toLowerCase().replace(/^www\./, '');
+      let id = '';
+      if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || '';
+      else if (['youtube.com', 'm.youtube.com', 'youtube-nocookie.com'].includes(host)) {
+        id = url.searchParams.get('v') || url.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{11})/)?.[1] || '';
+      }
+      return /^[\w-]{11}$/.test(id) ? 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg' : '';
+    } catch { return ''; }
+  }
+
   function projectCard(project) {
-    const imageUrl = httpsUrl(project.thumbnail_url);
+    const imageUrl = httpsUrl(project.thumbnail_url) || youtubeThumbnail(project.video_url || '');
     const image = imageUrl
-      ? `<img loading="lazy" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(project.title)} project preview">`
+      ? `<img loading="lazy" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(project.title)} project preview" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/${youtubeThumbnail(project.video_url || '').split('/').slice(-2,-1)[0] || ''}/mqdefault.jpg';">`
       : '<div class="thumb-fallback" aria-hidden="true"></div>';
     const type = ({ reel: 'REEL · 9:16', youtube: 'YOUTUBE · 16:9', client: 'CLIENT FILM', featured: 'FEATURED' })[project.category] || 'PROJECT';
     return `<a class="project-card" href="project.html?id=${encodeURIComponent(project.id)}"><div class="project-thumb">${image}<span class="project-type">${type}</span><span class="project-play" aria-hidden="true">↗</span></div><div class="project-info"><div><h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(project.description || 'A story shaped with intention.')}</p></div><span class="project-arrow" aria-hidden="true">↗</span></div></a>`;
