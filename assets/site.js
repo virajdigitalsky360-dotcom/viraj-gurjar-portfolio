@@ -54,6 +54,9 @@
   function renderSettings(settings) {
     const data = { ...defaults, ...(settings || {}) };
     $('#about-text').textContent = data.about || defaults.about;
+    const portrait = $('#profile-photo');
+    const profileImageUrl = httpsUrl(data.profile_image_url);
+    if (portrait && profileImageUrl) portrait.src = profileImageUrl;
     const email = String(data.email || '').trim();
     const emailLink = $('#contact-email');
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
