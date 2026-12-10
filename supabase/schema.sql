@@ -33,14 +33,14 @@ create policy "Admins can read all projects" on public.projects for select to au
 drop policy if exists "Admins can insert projects" on public.projects;
 create policy "Admins can insert projects" on public.projects for insert to authenticated with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin' and (auth.jwt() ->> 'email') = 'viraj.digitalsky360@gmail.com');
 drop policy if exists "Admins can update projects" on public.projects;
-create policy "Admins can update projects" on public.projects for update to authenticated using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin') with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+create policy "Admins can update projects" on public.projects for update to authenticated using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin' and (auth.jwt() ->> 'email') = 'viraj.digitalsky360@gmail.com') with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin' and (auth.jwt() ->> 'email') = 'viraj.digitalsky360@gmail.com');
 drop policy if exists "Admins can delete projects" on public.projects;
-create policy "Admins can delete projects" on public.projects for delete to authenticated using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+create policy "Admins can delete projects" on public.projects for delete to authenticated using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin' and (auth.jwt() ->> 'email') = 'viraj.digitalsky360@gmail.com');
 
 drop policy if exists "Anyone can read portfolio settings" on public.portfolio_settings;
 create policy "Anyone can read portfolio settings" on public.portfolio_settings for select to anon, authenticated using (id = 'main');
 drop policy if exists "Admins can insert portfolio settings" on public.portfolio_settings;
-create policy "Admins can insert portfolio settings" on public.portfolio_settings for insert to authenticated with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin' and id = 'main');
+create policy "Admins can insert portfolio settings" on public.portfolio_settings for insert to authenticated with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin' and (auth.jwt() ->> 'email') = 'viraj.digitalsky360@gmail.com' and id = 'main');
 drop policy if exists "Admins can update portfolio settings" on public.portfolio_settings;
 create policy "Admins can update portfolio settings" on public.portfolio_settings for update to authenticated using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin' and (auth.jwt() ->> 'email') = 'viraj.digitalsky360@gmail.com') with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin' and (auth.jwt() ->> 'email') = 'viraj.digitalsky360@gmail.com' and id = 'main');
 
@@ -60,7 +60,7 @@ create policy "Public can view portfolio media" on storage.objects for select to
 drop policy if exists "Admins can upload portfolio media" on storage.objects;
 create policy "Admins can upload portfolio media" on storage.objects for insert to authenticated with check (bucket_id = 'portfolio-media' and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin' and (auth.jwt() ->> 'email') = 'viraj.digitalsky360@gmail.com');
 drop policy if exists "Admins can update portfolio media" on storage.objects;
-create policy "Admins can update portfolio media" on storage.objects for update to authenticated using (bucket_id = 'portfolio-media' and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin' and (auth.jwt() ->> 'email') = 'viraj.digitalsky360@gmail.com') with check (bucket_id = 'portfolio-media' and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+create policy "Admins can update portfolio media" on storage.objects for update to authenticated using (bucket_id = 'portfolio-media' and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin' and (auth.jwt() ->> 'email') = 'viraj.digitalsky360@gmail.com') with check (bucket_id = 'portfolio-media' and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin' and (auth.jwt() ->> 'email') = 'viraj.digitalsky360@gmail.com');
 drop policy if exists "Admins can delete portfolio media" on storage.objects;
 create policy "Admins can delete portfolio media" on storage.objects for delete to authenticated using (bucket_id = 'portfolio-media' and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
