@@ -140,6 +140,8 @@
   function fillSettings(settings) {
     const form = $('#settings-form');
     form.elements.about.value = settings.about || '';
+    form.elements.profile_image_url.value = settings.profile_image_url || '';
+    $('#profile-photo-preview').src = settings.profile_image_url || 'assets/viraj-profile-small.jpg';
     form.elements.skills.value = Array.isArray(settings.skills) ? settings.skills.join('\n') : '';
     form.elements.tools.value = Array.isArray(settings.tools) ? settings.tools.join('\n') : '';
     const lines = (items, fields) => (Array.isArray(items) ? items : []).map(item => fields.map(field => item[field] || '').join(' | ')).join('\n');
@@ -165,9 +167,13 @@
     button.disabled = true;
     try {
       const splitLines = (value) => value.split('\n').map((line) => line.trim()).filter(Boolean);
+      const profileFile = form.elements.profile_photo.files[0];
+      let profileImageUrl = form.elements.profile_image_url.value.trim();
+      if (profileFile) { const uploadedPhoto = await uploadMedia(profileFile); if (!uploadedPhoto.isImage) throw new Error('Profile photo must be an image file.'); profileImageUrl = uploadedPhoto.url; }
       for (const name of ['instagram', 'youtube', 'linkedin']) validHttpsOrEmpty(form.elements[name].value.trim(), name);
       const content = {
         about: form.elements.about.value.trim(),
+        profile_image_url: profileImageUrl,
         skills: splitLines(form.elements.skills.value),
         tools: splitLines(form.elements.tools.value),
         education: form.elements.education.value.split('\n').map(line => line.split('|').map(part => part.trim())).filter(parts => parts.some(Boolean)).map(([year, qualification, institution]) => ({ year: year || '', qualification: qualification || '', institution: institution || '' })),
@@ -181,10 +187,13 @@
       };
       const { error } = await db.from('portfolio_settings').upsert({ id: 'main', content, updated_at: new Date().toISOString() }, { onConflict: 'id' });
       if (error) throw error;
+      form.elements.profile_image_url.value = profileImageUrl;
+      form.elements.profile_photo.value = '';
+      $('#profile-photo-preview').src = profileImageUrl || 'assets/viraj-profile-small.jpg';
       $('#settings-success').textContent = 'Site content saved and published.';
       notify('Site content updated.');
     } catch (error) {
-      formError('#settings-error', error.message?.includes('HTTPS') ? error.message : 'Could not save settings. Confirm your admin role and portfolio_settings RLS policies.');
+      formError('#settings-error', error.message?.includes('HTTPS') || error.message?.includes('Profile photo') || error.message?.includes('image') ? error.message : 'Could not save settings. Confirm your admin role and portfolio_settings RLS policies.');
       console.error('Portfolio settings save failed:', error);
     } finally {
       button.disabled = false;
