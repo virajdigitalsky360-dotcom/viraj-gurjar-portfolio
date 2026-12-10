@@ -85,6 +85,11 @@
     if (data.location) $('.hero-topline .eyebrow:last-child').textContent = `${String(data.location).toUpperCase()} · AVAILABLE WORLDWIDE`;
   }
 
+  const profilePhoto = $('#profile-photo');
+  if (profilePhoto) {
+    fetch('assets/viraj-profile.jpg.b64').then(response => { if (!response.ok) throw new Error('Profile image could not be loaded'); return response.text(); }).then(encoded => { const clean = encoded.trim(); if (/^[A-Za-z0-9+/=]+$/.test(clean)) profilePhoto.src = 'data:image/jpeg;base64,' + clean; }).catch(error => console.error('Profile image load failed:', error));
+  }
+
   renderSettings(null);
   renderProjects([]);
   if (!db) {
