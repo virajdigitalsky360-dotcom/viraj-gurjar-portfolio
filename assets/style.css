@@ -12,3 +12,6 @@
 
 .about-stamp img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid #17180f}
 .about-stamp img[hidden],.about-stamp b[hidden]{display:none}
+[hidden]{display:none!important}
+.project-info p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:620px){.hero-art{position:relative;right:auto;top:auto;transform:none;opacity:1;width:100%;height:220px;margin:24px 0 70px}.hero-art .hero-photo-frame{left:calc(50% - 78px);top:20px}.hero-art .art-orbit,.hero-art .art-cross,.hero-art .art-note,.hero-art .art-index{display:none}}
