@@ -1,5 +1,4 @@
-const SUPABASE_URL = '';
-const SUPABASE_ANON_KEY = '';
-// Add your Supabase project URL and publishable anon key above. These are public client values;
-// never put a service_role or secret key in this file.
+const SUPABASE_URL = 'https://gbzzfwstixweuxhrcsvo.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_ek2WAVYoQOoZbrtHo5Fhvw_KqRJhdOj';
+// Public client values only. Database writes are protected by Supabase RLS.
 window.SUPABASE_CONFIG = { url: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY };
