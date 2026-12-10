@@ -30,6 +30,8 @@
       }
       if (['instagram.com', 'www.instagram.com', 'm.instagram.com'].includes(host)) {
         const thumb = safeHttps(project.thumbnail_url || '');
+        const code = mediaUrl.pathname.match(/\/(?:p|reel|tv)\/([\w-]+)/)?.[1];
+        if (!thumb && code) return `<iframe class="ig-full" src="https://www.instagram.com/p/${code}/embed/" title="${escapeHtml(project.title)} Instagram video" allow="encrypted-media" allowfullscreen></iframe>`;
         return `<a class="external-video" href="${escapeHtml(mediaUrl.href)}" target="_blank" rel="noopener noreferrer">${thumb ? `<img src="${escapeHtml(thumb.href)}" alt="${escapeHtml(project.title)} preview">` : ''}<span>OPEN INSTAGRAM VIDEO ↗</span></a>`;
       }
       if (/\.(mp4|webm|ogg)$/i.test(mediaUrl.pathname)) {

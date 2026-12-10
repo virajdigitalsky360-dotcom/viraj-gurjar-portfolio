@@ -49,9 +49,21 @@
     } catch { return ''; }
   }
 
+  function instagramEmbed(value) {
+    try {
+      const url = new URL(value);
+      if (!['instagram.com', 'www.instagram.com', 'm.instagram.com'].includes(url.hostname.toLowerCase())) return '';
+      const code = url.pathname.match(/\/(?:p|reel|tv)\/([\w-]+)/)?.[1];
+      return code ? 'https://www.instagram.com/p/' + code + '/embed/' : '';
+    } catch { return ''; }
+  }
+
   function projectCard(project) {
     const imageUrl = httpsUrl(project.thumbnail_url) || youtubeThumbnail(project.video_url || '');
-    const image = imageUrl
+    const embed = imageUrl ? '' : instagramEmbed(project.video_url || '');
+    const image = embed
+      ? `<iframe class="ig-thumb" src="${escapeHtml(embed)}" title="${escapeHtml(project.title)} Instagram preview" loading="lazy" scrolling="no" tabindex="-1"></iframe>`
+      : imageUrl
       ? `<img loading="lazy" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(project.title)} project preview" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/${youtubeThumbnail(project.video_url || '').split('/').slice(-2,-1)[0] || ''}/mqdefault.jpg';">`
       : '<div class="thumb-fallback" aria-hidden="true"></div>';
     const type = ({ reel: 'REEL · 9:16', youtube: 'YOUTUBE · 16:9', client: 'CLIENT FILM', featured: 'FEATURED' })[project.category] || 'PROJECT';
@@ -62,7 +74,7 @@
   }
   function renderProjects(rows) {
     const published = rows.filter((project) => project.published);
-    const featured = published.filter((project) => ['featured', 'client', 'youtube'].includes(project.category) || (project.category === 'reel' && httpsUrl(project.thumbnail_url)));
+    const featured = published.filter((project) => ['featured', 'client', 'youtube'].includes(project.category) || (project.category === 'reel' && (httpsUrl(project.thumbnail_url) || instagramEmbed(project.video_url || ''))));
     $('#featured-projects').innerHTML = featured.map(projectCard).join('');
     $('#project-empty').hidden = featured.length > 0;
     const reels = published.filter((project) => project.category === 'reel');

@@ -15,3 +15,5 @@
 [hidden]{display:none!important}
 .project-info p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:620px){.hero-art{position:relative;right:auto;top:auto;transform:none;opacity:1;width:100%;height:220px;margin:24px 0 70px}.hero-art .hero-photo-frame{left:calc(50% - 78px);top:20px}.hero-art .art-orbit,.hero-art .art-cross,.hero-art .art-note,.hero-art .art-index{display:none}}
+.project-thumb .ig-thumb{position:absolute;left:0;top:calc(-54px - 35%);width:100%;height:300%;border:0;background:#fff;pointer-events:none}
+.detail-media:has(.ig-full){aspect-ratio:auto;height:720px;max-width:440px;margin-inline:auto}
